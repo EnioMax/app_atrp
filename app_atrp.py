@@ -462,6 +462,28 @@ with aba_painel:
                     else:
                         os.remove(ARQUIVO_CSV)
                     st.rerun()
+
+            st.markdown("#### 🎯 Remover um Registro Específico")
+            opcoes_remocao = [
+                f"#{idx} — {row['entrevistado']} ({row['data_hora']})"
+                for idx, row in df.iterrows()
+            ]
+            registro_escolhido = st.selectbox(
+                "Selecione a entrevista que deseja excluir:",
+                options=opcoes_remocao,
+                index=None,
+                placeholder="Escolha um registro pelo número, nome e horário...",
+                key="registro_para_remover",
+            )
+            if registro_escolhido is not None:
+                indice_alvo = int(registro_escolhido.split(" — ")[0].replace("#", ""))
+                if st.button("❌ Confirmar Exclusão do Registro Selecionado", use_container_width=True):
+                    df_sem_alvo = df.drop(index=indice_alvo).reset_index(drop=True)
+                    if len(df_sem_alvo) > 0:
+                        df_sem_alvo.to_csv(ARQUIVO_CSV, index=False, encoding="utf-8-sig")
+                    else:
+                        os.remove(ARQUIVO_CSV)
+                    st.rerun()
         else:
             st.warning("O arquivo de dados está vazio. Preencha uma entrevista na primeira aba.")
     else:
